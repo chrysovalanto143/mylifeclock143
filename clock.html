@@ -1,0 +1,208 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Life Clock ♡</title>
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 25px 15px;
+  background: #f8edf0;
+  color: #614d55;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+h1 { color: #bd8297; }
+
+.container {
+  max-width: 520px;
+  margin: auto;
+  background: #fffafa;
+  padding: 24px;
+  border-radius: 25px;
+  box-shadow: 0 5px 25px #d9b8c344;
+}
+
+#clock {
+  width: min(85vw, 330px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  margin: 25px auto;
+  position: relative;
+  background: conic-gradient(
+    #e8a9bd 0deg 60deg,
+    #d7b6dc 60deg 120deg,
+    #a9c8bd 120deg 180deg,
+    #f2d3a6 180deg 240deg,
+    #b7c8e5 240deg 300deg,
+    #e8a9bd 300deg 360deg
+  );
+  border: 8px solid white;
+  box-shadow: 0 3px 15px #d7b7c5;
+}
+
+.number {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-weight: bold;
+  font-size: 13px;
+  color: #59434b;
+}
+
+.center {
+  position: absolute;
+  width: 112px;
+  height: 112px;
+  background: #fffafa;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-content: center;
+  box-shadow: 0 2px 10px #b58b9b55;
+}
+
+#time {
+  font-size: 22px;
+  font-weight: bold;
+  color: #bd8297;
+}
+
+.task {
+  background: #f8edf0;
+  border-radius: 12px;
+  padding: 12px;
+  margin: 9px 0;
+  text-align: left;
+}
+
+input {
+  width: 100%;
+  padding: 11px;
+  margin: 6px 0;
+  border: 1px solid #e6c6d1;
+  border-radius: 10px;
+  background: white;
+  color: #614d55;
+}
+
+button {
+  background: #bd8297;
+  color: white;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 20px;
+  margin: 8px;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>My Life Clock ♡</h1>
+<p>My time, my life, my little world.</p>
+
+<div id="clock">
+  <div class="center">
+    <span id="time">00:00</span>
+    <small>MY DAY ♡</small>
+  </div>
+</div>
+
+<h3>♡ My Daily Activities</h3>
+<div id="tasks"></div>
+
+<h3>Add an activity</h3>
+<input id="activity" placeholder="Activity name">
+<input id="start" type="time" value="09:00">
+<input id="end" type="time" value="10:00">
+<button onclick="addTask()">Add activity +</button>
+
+<p id="message"></p>
+</div>
+
+<script>
+let activities = [
+  {name:"Sleep 💤", start:"00:00", end:"07:00"},
+  {name:"Morning routine 🌷", start:"07:00", end:"08:00"},
+  {name:"Study 📚", start:"08:00", end:"12:00"},
+  {name:"Free time ☁️", start:"12:00", end:"15:00"},
+  {name:"Hobbies 🎀", start:"15:00", end:"18:00"},
+  {name:"Relax 🌙", start:"18:00", end:"23:00"},
+  {name:"Sleep 💤", start:"23:00", end:"24:00"}
+];
+
+function minutes(t) {
+  let [h,m] = t.split(":").map(Number);
+  return h*60+m;
+}
+
+function render() {
+  const tasks = document.getElementById("tasks");
+  tasks.innerHTML = "";
+
+  activities.forEach(a => {
+    let div = document.createElement("div");
+    div.className = "task";
+    div.textContent =
+      `${a.start} – ${a.end}  |  ${a.name}`;
+    tasks.appendChild(div);
+  });
+}
+
+function addTask() {
+  let name = document.getElementById("activity").value;
+  let start = document.getElementById("start").value;
+  let end = document.getElementById("end").value;
+
+  if (!name || !start || !end ||
+      minutes(end) <= minutes(start)) {
+    document.getElementById("message").textContent =
+      "Please enter a valid activity and time ♡";
+    return;
+  }
+
+  activities.push({name, start, end});
+  activities.sort((a,b) => minutes(a.start)-minutes(b.start));
+  render();
+
+  document.getElementById("activity").value = "";
+  document.getElementById("message").textContent =
+    "Activity added successfully! ♡";
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById("time").textContent =
+    now.toLocaleTimeString([], {
+      hour:"2-digit", minute:"2-digit"
+    });
+}
+
+const clock = document.getElementById("clock");
+
+for (let i=0; i<24; i++) {
+  let angle = i * 15 * Math.PI / 180;
+  let number = document.createElement("div");
+  number.className = "number";
+  number.textContent = i;
+
+  let radius = 44;
+  number.style.left = (50 + radius*Math.sin(angle)) + "%";
+  number.style.top = (50 - radius*Math.cos(angle)) + "%";
+  clock.appendChild(number);
+}
+
+render();
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
